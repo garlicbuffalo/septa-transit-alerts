@@ -1,1 +1,1 @@
-{"schema_version":1,"updated_ts":1796569160499,"cars":[{"id":"2327","direction":"EastBound","destination":"Richmond-Westmoreland","next_stop":null,"lat":39.971504,"lon":-75.15981,"late_min":13,"first_seen_ts":1796567360486}],"buses":3}
+{"schema_version":1,"updated_ts":1796569520501,"cars":[],"buses":5}
