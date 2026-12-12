@@ -42,7 +42,7 @@ const ICONS = [
   { src: 'scripts/icon-maskable.svg', out: 'public/icon-maskable-512.png', size: 512 },
 ];
 
-// Keep in step with the seasonal table in index.html.
+// Keep in step with the seasonal table in src/lib/seasonalIcons.js.
 const SEASONS = [
   'love',
   'mummers',

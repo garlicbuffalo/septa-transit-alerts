@@ -87,6 +87,8 @@ The tint is made for the colours CARTO used in October 2026, so every map checks
 | Post an outlook post now | `sudo septa-bots outlook briefing` (or `weekend`, `headsup`, `schedulechange`; each posts once, and only when it has something to say) |
 | Post the slowest stretches now | `sudo septa-bots slowzones bus` (or `metro`; the last full Sunday–Saturday week) |
 | Post the most-often-late trains now | `sudo septa-bots latetrains` (the last four full weeks) |
+| Set the insights avatar now | `sudo septa-bots avatar` (the seasonal icon; or name one, `avatar love`, or `avatar default` for City Hall; the hourly check puts the seasonal one back) |
+| Leave the insights avatar alone | set `SEASONAL_AVATAR=0`, restart |
 | Turn videos off | set `VIDEOS=0`, restart |
 | Stop posting at once | set `BOT_MODE=dry-run`, restart |
 | Hand collecting back to GitHub Actions | set `PUBLISH=0`, restart, then run *Actions → Collect SEPTA data → Run workflow* (or wait 20+ minutes for its schedule) |
@@ -143,6 +145,7 @@ features/latetrains.js  the Regional Rail trains late most often
 features/slowzones.js   the slowest stretches: the site's map layer and the weekly post
 features/tunnel.js      posts when the L1's trains slow in the tunnel
 features/pcc.js         posts when the G1's vintage PCC trolleys come out
+features/avatar.js      the insights account's avatar, kept to the site's seasonal favicon
 map/               CARTO basemap (tiles stitched in basemap.js) + SVG overlay rendering (projection, drawing, line, route,
                    speed and hotspot maps, bar charts)
 video/             timelapses: vehicle tracks, scenes, frame rendering, ffmpeg encoding
@@ -221,6 +224,8 @@ A bus or Metro route needs 300 speed readings on 3 days of the week to be ranked
 | Schedule change | Once, from 10 days before a change in the bus and Metro timetable takes effect to 2 days after: how many routes change, the biggest changes by name, and a typical weekday's trips before and after, linking to the site's `/schedule-changes`. |
 
 Each feature marks its standout posts (`highlight` in the posts table) and the insights account reposts them. The digests and rough hours count from the site's archive, the same incidents the site shows, so their comparisons work from the archive's first day: an alert counts when the account would post it and it isn't planned work, and an earlier day or week counts only once the source behind a figure was running and the collector recorded something every day of it.
+
+**Seasonal avatar.** The insights account's profile picture follows the site's seasonal favicon ([`src/lib/seasonalIcons.js`](../src/lib/seasonalIcons.js)): Boathouse Row in December, the Mummers at New Year's, LOVE for Valentine's Day, and so on, and the site's City Hall icon between seasons. The bot checks at startup and every hour, in Philadelphia time, and uploads only when the icon changes (or its SVG is edited); the name, bio, and banner are left as they are. The favicon's tile is drawn full-bleed and its picture scaled in so Bluesky's round crop doesn't clip it.
 
 The heads-up and the schedule-change post read the collector's `schedule-changes.json` (see [What's tracked](../README.md#whats-tracked)): from SEPTA's published timetable, for buses and Metro. Regional Rail's timetable is a separate feed the collector doesn't read, and the heads-up says so.
 

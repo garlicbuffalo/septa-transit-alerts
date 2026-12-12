@@ -18,8 +18,11 @@
 //                                  post one of the insights account's outlook posts now
 //   node bot/cli.js slowzones <bus|metro>   post the week's slowest stretches now
 //   node bot/cli.js latetrains              post the rail account's most-often-late trains now
+//   node bot/cli.js avatar [set|default]    set the insights account's avatar to the
+//                                  seasonal icon now (or the one named)
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ICON_SEASONS } from '../src/lib/seasonalIcons.js';
 import { createBlueskyClient } from './lib/bluesky.js';
 import { loadConfig } from './lib/config.js';
 import { createRuntime, log } from './lib/runtime.js';
@@ -152,6 +155,7 @@ async function runOnce(fn) {
 }
 
 const ACCOUNT_NAMES = ['bus', 'metro', 'rail'];
+const ICON_SETS = new Set(ICON_SEASONS.map((s) => s[4]));
 
 if (command === 'check') await check();
 else if (command === 'once') await once();
@@ -171,12 +175,15 @@ else if (command === 'outlook' && /^(briefing|weekend|headsup|schedulechange)$/.
 else if (command === 'slowzones' && /^(bus|metro)$/.test(args[0]))
   await runOnce((p) => p.slowZones(args[0]));
 else if (command === 'latetrains') await runOnce((p) => p.lateTrains());
+else if (command === 'avatar' && (!args[0] || args[0] === 'default' || ICON_SETS.has(args[0])))
+  await runOnce((p) => p.avatar({ force: true, ...(args[0] && { set: args[0] }) }));
 else {
   log(
     'usage: node bot/cli.js check | once | map <incident-id> | snapshot [minutes] | ' +
       'speedmap <bus|metro|rail> [route] | recap <bus|metro|rail> <week|month> | ' +
       'halloffame <bus|metro|rail> | digest <day|week|month> | year | ' +
-      'outlook <briefing|weekend|headsup|schedulechange> | slowzones <bus|metro> | latetrains',
+      'outlook <briefing|weekend|headsup|schedulechange> | slowzones <bus|metro> | latetrains | ' +
+      `avatar [${[...ICON_SETS, 'default'].join('|')}]`,
   );
   process.exit(2);
 }

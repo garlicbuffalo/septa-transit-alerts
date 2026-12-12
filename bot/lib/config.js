@@ -102,6 +102,9 @@ export function loadConfig(env = process.env) {
     // Posts on the metro account when the G1's vintage PCC trolleys come out
     // (features/pcc.js). PCC_POSTS=0 turns them off.
     pccPosts: bool(env.PCC_POSTS, true),
+    // The insights account's avatar follows the site's seasonal favicon
+    // (features/avatar.js). SEASONAL_AVATAR=0 leaves the avatar alone.
+    seasonalAvatar: bool(env.SEASONAL_AVATAR, true),
     // Never post an incident first seen longer ago than this (covers restarts
     // and the first start, so a backlog never floods the feed).
     postMaxAgeMs: num(env.POST_MAX_AGE_MIN, 30) * 60 * 1000,

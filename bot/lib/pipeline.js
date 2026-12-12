@@ -44,6 +44,7 @@ import { placeTunnelTrolleys, tunnelTrouble } from '../../collector/lib/trolleyT
 import { screenVehicles } from '../../collector/lib/vehicleScreen.js';
 import { normalizeTransitView } from '../../collector/lib/vehicles.js';
 import { linkAlertPosts, postAlerts } from '../features/alerts.js';
+import { syncAvatar } from '../features/avatar.js';
 import { maybePostCancellationRoundups } from '../features/cancellations.js';
 import { postCrossBunching } from '../features/crossBunching.js';
 import { linkDetectionPosts, postDetections } from '../features/detections.js';
@@ -322,6 +323,12 @@ export function createPipeline({
     /** Post the rail account's most-often-late trains of the past four weeks. */
     lateTrains() {
       return postLateTrains({ db, poster, now: now(), log });
+    },
+
+    /** Set the insights account's avatar to the seasonal icon, if it isn't already. */
+    avatar(opts = {}) {
+      const { client } = poster;
+      return syncAvatar({ db, client, now: now(), assetsDir: config.assetsDir, log, ...opts });
     },
 
     async observe() {
