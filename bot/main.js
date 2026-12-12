@@ -103,6 +103,15 @@ scheduler.cron('housekeeping', '7 * * * *', async () => {
     `housekeeping: pruned ${r.observations} observations, ${r.samples} timelapse samples, ${r.assetDays} asset days`,
   );
 });
+// The insights account's avatar follows the site's seasonal favicon: checked at
+// startup and hourly, uploaded only when the season's icon changes.
+if (config.seasonalAvatar) {
+  const avatar = async () => {
+    const r = await pipeline.avatar();
+    if (!r.unchanged) log(`avatar: ${JSON.stringify(r)}`);
+  };
+  scheduler.every('avatar', 60 * 60_000, avatar, { delayMs: 60_000 });
+}
 scheduler.cron('backup', '17 4 * * *', async () => log(`backup: ${await pipeline.backup()}`));
 // The collector rebuilds the shapes with its daily schedule; pick them up.
 scheduler.cron('shapes', '40 4 * * *', () => pipeline.loadShapes());

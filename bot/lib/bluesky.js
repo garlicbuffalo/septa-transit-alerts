@@ -354,6 +354,21 @@ export function createBlueskyClient({
       );
     },
 
+    /**
+     * Set the account's avatar, keeping the rest of its profile (name, bio,
+     * banner) as it is.
+     * @param {string} account
+     * @param {Buffer} png a square image under Bluesky's 1 MB avatar limit
+     */
+    async setAvatar(account, png) {
+      await withAgent(account, async (a) => {
+        const up = await withRetry(() => a.uploadBlob(png, { encoding: 'image/png' }));
+        await withRetry(() =>
+          a.upsertProfile((existing) => ({ ...(existing ?? {}), avatar: up.data.blob })),
+        );
+      });
+    },
+
     /** Log in (or resume) and return the account's handle and DID. */
     async whoami(account) {
       const a = await agent(account);

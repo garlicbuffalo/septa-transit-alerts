@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { faviconFile, ICON_SEASONS, iconSetAt } from '../lib/seasonalIcons.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const shell = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
@@ -113,5 +114,24 @@ describe('seasonal icons', () => {
     const named = [...swapScript.matchAll(/\[\d+, \d+, \d+, \d+, '([\w-]+)'\]/g)].map((m) => m[1]);
     expect(named.length).toBeGreaterThan(0);
     expect(new Set(named)).toEqual(new Set(SETS));
+  });
+});
+
+describe('the shared season table', () => {
+  it('matches the copy inlined in index.html', () => {
+    const inline = swapScript.match(/const SEASONS = (\[[\s\S]*?\]);/)[1];
+    expect(new Function(`return ${inline}`)()).toEqual(ICON_SEASONS);
+  });
+
+  it('picks the set in season by Philadelphia date', () => {
+    expect(iconSetAt(Date.parse('2026-12-12T00:14:00Z'))).toBe('boathouse-row');
+    expect(iconSetAt(Date.parse('2027-01-01T03:00:00Z'))).toBe('mummers');
+    expect(iconSetAt(Date.parse('2027-02-17T03:00:00Z'))).toBe('love');
+    expect(iconSetAt(Date.parse('2027-11-15T12:00:00Z'))).toBeNull();
+  });
+
+  it('names the favicon of each set', () => {
+    expect(faviconFile('love')).toBe('favicon-love.svg');
+    expect(faviconFile(null)).toBe('favicon.svg');
   });
 });
