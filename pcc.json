@@ -1,0 +1,1 @@
+{"schema_version":1,"updated_ts":1798906546561,"cars":[{"id":"2327","direction":"WestBound","destination":"63rd-Girard","next_stop":null,"lat":39.974178,"lon":-75.204092,"late_min":3,"first_seen_ts":1798904704808}],"buses":4}
